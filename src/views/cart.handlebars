@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Carrito</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        .product {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .actions button {
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Carrito</h1>
+
+{{#if cart.products.length}}
+
+    {{#each cart.products}}
+        <div class="product">
+            <h3>{{this.product.title}}</h3>
+
+            <p>Precio: ${{this.product.price}}</p>
+
+            <div class="actions">
+                <button onclick="updateQuantity('{{this.product._id}}', {{this.quantity}} - 1)">-</button>
+
+                <span><b>{{this.quantity}}</b></span>
+
+                <button onclick="updateQuantity('{{this.product._id}}', {{this.quantity}} + 1)">+</button>
+            </div>
+
+            <p>Subtotal: ${{this.product.price}} x {{this.quantity}}</p>
+
+            <button onclick="removeFromCart('{{this.product._id}}')">
+                Eliminar
+            </button>
+        </div>
+    {{/each}}
+
+    <h2>Total: ${{total}}</h2>
+
+    <button onclick="clearCart()">Vaciar carrito</button>
+
+{{else}}
+    <p>El carrito está vacío</p>
+{{/if}}
+
+<script>
+const CART_ID = "{{cart._id}}";
+
+const updateQuantity = async (pid, quantity) => {
+    if (quantity < 1) {
+        alert("Cantidad inválida");
+        return;
+    }
+
+    try {
+        const res = await fetch(`/api/carts/${CART_ID}/products/${pid}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ quantity })
+        });
+
+        if (!res.ok) throw new Error();
+
+        location.reload();
+
+    } catch (error) {
+        console.error(error);
+        alert("Error al actualizar cantidad");
+    }
+};
+
+const removeFromCart = async (pid) => {
+    try {
+        const res = await fetch(`/api/carts/${CART_ID}/products/${pid}`, {
+            method: "DELETE"
+        });
+
+        if (!res.ok) throw new Error();
+
+        location.reload();
+
+    } catch (error) {
+        console.error(error);
+        alert("Error al eliminar producto");
+    }
+};
+
+const clearCart = async () => {
+    try {
+        const res = await fetch(`/api/carts/${CART_ID}`, {
+            method: "DELETE"
+        });
+
+        if (!res.ok) throw new Error();
+
+        location.reload();
+
+    } catch (error) {
+        console.error(error);
+        alert("Error al vaciar carrito");
+    }
+};
+</script>
+
+</body>
+</html>

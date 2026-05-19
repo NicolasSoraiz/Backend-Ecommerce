@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Productos en tiempo real</title>
+</head>
+<body>
+
+<h1>Productos en tiempo real</h1>
+
+<form id="productForm">
+    <input type="text" name="title" placeholder="Título" required>
+    <input type="text" name="description" placeholder="Descripción" required>
+    <input type="text" name="code" placeholder="Código" required>
+    <input type="number" name="price" placeholder="Precio" required>
+    <input type="number" name="stock" placeholder="Stock" required>
+    <input type="text" name="category" placeholder="Categoría" required>
+    <button type="submit">Agregar</button>
+</form>
+
+<div id="products"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+const socket = io();
+const container = document.getElementById("products");
+const form = document.getElementById("productForm");
+
+socket.on("products", (products) => {
+    container.innerHTML = "";
+
+    products.forEach(p => {
+        const div = document.createElement("div");
+
+        div.innerHTML = `
+            <b>${p.title}</b><br>
+            Precio: $${p.price}<br>
+            Categoría: ${p.category}<br>
+            Stock: ${p.stock}
+            <button onclick="deleteProduct('${p._id}')">Eliminar</button>
+        `;
+
+        container.appendChild(div);
+    });
+});
+
+form.addEventListener("submit", e => {
+    e.preventDefault();
+
+    const data = Object.fromEntries(new FormData(form));
+    data.price = Number(data.price);
+    data.stock = Number(data.stock);
+
+    if (!data.title ||
+        !data.description ||
+        !data.code ||
+        !data.price ||
+        !data.stock ||
+        !data.category
+        ) {
+        alert("Faltan datos");
+        return;
+    }
+
+    socket.emit("addProduct", data);
+
+    alert("Producto agregado");
+    form.reset();
+});
+
+const deleteProduct = (id) => {
+    socket.emit("deleteProduct", id);
+};
+</script>
+
+</body>
+</html>

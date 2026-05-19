@@ -1,0 +1,21 @@
+{
+  "name": "proyectofinal-soraiz",
+  "version": "1.0.0",
+  "description": "Proyecto final",
+  "license": "ISC",
+  "author": "Nicolás Soraiz",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "express-handlebars": "^8.0.1",
+    "mongoose": "^9.5.0",
+    "mongoose-paginate-v2": "^1.9.4",
+    "nodemon": "^3.1.14",
+    "socket.io": "^4.8.3"
+  }
+}
